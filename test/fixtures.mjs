@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 
 // Wire formats returned to the installed SDKs, including their response envelopes.
-function fixture(path, query, body) {
+function fixture(path, query, body, headers) {
   const spot = { symbol: "BTCUSDT", baseCoin: "BTC", quoteCoin: "USDT" };
   switch (path) {
     case "/spot/currency_pairs":
@@ -26,7 +26,12 @@ function fixture(path, query, body) {
           type: inverse ? "inverse" : "direct",
           quanto_multiplier: inverse ? "100" : "0.0001",
           order_price_round: "0.1",
-          order_size_min: 1,
+          enable_decimal: !inverse,
+          order_size_min: inverse
+            ? "1"
+            : headers["x-gate-size-decimal"] === "1"
+              ? "0.1"
+              : 0,
           leverage_max: "100",
         },
       ];
@@ -114,6 +119,8 @@ function fixture(path, query, body) {
         result: {
           XXBTZUSD: {
             altname: "XBTUSD",
+            leverage_buy: [2, 3, 5],
+            leverage_sell: [2, 3, 5],
             wsname: "XBT/USD",
             base: "XXBT",
             quote: "ZUSD",
@@ -299,7 +306,12 @@ export async function loopback(t, { fail } = {}) {
     requests.push(req.url);
     let body = "";
     for await (const chunk of req) body += chunk;
-    const payload = fixture(pathname, searchParams, body && JSON.parse(body));
+    const payload = fixture(
+      pathname,
+      searchParams,
+      body && JSON.parse(body),
+      req.headers,
+    );
     if (!payload) unexpected.push(req.url);
     const failed = fail?.(pathname);
     res.writeHead(failed ? 503 : payload ? 200 : 404, {

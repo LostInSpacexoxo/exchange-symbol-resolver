@@ -23,6 +23,11 @@ export const kraken: Catalogs = {
               step: increment(s.lot_decimals),
               min: s.ordermin,
               notional: s.costmin,
+              leverage: D.max(
+                0,
+                ...(s.leverage_buy ?? []),
+                ...(s.leverage_sell ?? []),
+              ),
             },
           );
         });

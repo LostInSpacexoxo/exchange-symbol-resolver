@@ -27,6 +27,8 @@ test("every SDK resolves spot and perpetual metadata over loopback", async (t) =
         x.exchange === exchange && x.symbol === symbol && x.market === market,
     );
   assert.equal(get("gateio", "BTC_USDT").contractMultiplier, "0.0001");
+  assert.equal(get("gateio", "BTC_USDT").stepSize, "0.1");
+  assert.equal(get("kraken", "XBTUSD", "spot").maxLeverage, "5");
   assert.equal(get("kucoin", "XBTUSDTM").base, "BTC");
   assert.equal(get("coinbase", "BTC-PERP-INTX").maxLeverage, "10");
   assert.equal(get("hyperliquid", "@3", "spot").base, "UBTC");

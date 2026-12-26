@@ -8,12 +8,19 @@ import {
 } from "../model.js";
 function futures(settle: "btc" | "usdt"): Loader {
   return async (options) => {
-    const data = await new RestClient(options, network).getFuturesContracts({
-      settle,
-    });
+    const data = await new RestClient(options, {
+      ...network,
+      // Without this header fractional minima are truncated to zero.
+      // Gate's SDK replaces constructor headers, so set it on the final GET.
+      transformRequest(data, headers) {
+        headers.set("X-Gate-Size-Decimal", "1");
+        return data;
+      },
+    }).getFuturesContracts({ settle });
     return data.flatMap((s) => {
       if (
         s.in_delisting ||
+        (s.status && s.status !== "trading") ||
         !s.name ||
         !s.order_price_round ||
         !s.quanto_multiplier
