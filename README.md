@@ -113,3 +113,31 @@ Offline tests use the real SDKs with local HTTP fixtures. Package verification
 installs the tarball in a temporary directory with scripts disabled.
 `npm run test:live` exits 2 unless explicitly enabled. To query BTC and ETH
 on all ten public venues, run `SYMBOL_RESOLVER_LIVE_DATA=1 npm run test:live`.
+
+## Sample live output
+
+Verified keyless live output (`node dist/cli.js round BTC/USDT --exchange kucoin --market perp --price 60000.17 --qty 0.0039 --side buy --leverage 2`):
+
+```json
+{
+  "orders": [
+    {
+      "exchange": "kucoin",
+      "symbol": "XBTUSDTM",
+      "market": "perp",
+      "base": "BTC",
+      "quote": "USDT",
+      "side": "buy",
+      "mode": "conservative",
+      "price": "60000.1",
+      "nativeQty": "3",
+      "baseQty": "0.003",
+      "notional": "180.0003",
+      "leverage": "2",
+      "valid": true,
+      "violations": []
+    }
+  ],
+  "unavailable": []
+}
+```

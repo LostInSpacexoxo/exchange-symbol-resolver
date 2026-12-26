@@ -37,7 +37,10 @@ function futures(settle: "btc" | "usdt"): Loader {
           tick: s.order_price_round,
           step: s.enable_decimal ? (s.order_size_min ?? 1) : 1,
           min: s.order_size_min,
-          multiplier: s.quanto_multiplier,
+          multiplier:
+            s.type === "inverse" && Number(s.quanto_multiplier) === 0
+              ? "1"
+              : s.quanto_multiplier,
           leverage: s.leverage_max,
         },
       );
